@@ -30,7 +30,8 @@ module Bigstring : sig
   let sub = Bigarray.Array1.sub
 
   external to_string : t -> string = "mdbs_ba_to_string"
-  external blit_from_string : t -> string -> unit = "mdbs_blit_from_string"
+  external blit_from_string : t -> string -> unit
+    = "mdbs_blit_from_string" [@@noalloc]
 
   external set32 : t -> int -> int32 -> unit = "%caml_bigstring_set32"
   external set64 : t -> int -> int64 -> unit = "%caml_bigstring_set64"

@@ -244,11 +244,10 @@ get(reader_check, int)
 get(cursor_count, size_t)
 
 
+/* noalloc */
 CAMLprim value mdbs_env_get_maxkeysize(value env)
 {
-  caml_release_runtime_system();
   value ret = Val_int(mdb_env_get_maxkeysize(unhide(env)));
-  caml_acquire_runtime_system();
   return ret;
 }
 
@@ -371,13 +370,11 @@ CAMLprim value mdbs_env_copy2(value env, value path, value flags)
 CAMLprim value mdbs_env_copyfd2(value env, value fd, value flags)
 {
 #ifdef Handle_val
-  CAMLparam1(fd);
-  HANDLE cfd = Handle_val(fd);
   CAMLassert(Is_block(fd));
+  HANDLE cfd = Handle_val(fd);
 #else
-  CAMLparam0();
-  int cfd = Int_val(fd);
   CAMLassert(Is_long(fd));
+  int cfd = Int_val(fd);
 #endif
 
   mdbs_err_rel(mdb_env_copyfd2(
@@ -385,7 +382,7 @@ CAMLprim value mdbs_env_copyfd2(value env, value fd, value flags)
 	cfd,
 	Unsigned_int_val(flags)));
 
-  CAMLreturn(Val_unit);
+  return Val_unit;
 }
 
 CAMLprim value mdbs_env_get_path(value env)
@@ -422,9 +419,7 @@ CAMLprim value mdbs_env_sync(value env, value force)
 CAMLprim value mdbs_txn_env (value txn)
 {
   MDB_env *env;
-  caml_release_runtime_system();
   env = mdb_txn_env(unhide(txn));
-  caml_acquire_runtime_system();
 
   if (env == NULL)
     caml_invalid_argument("Lmdb.Txn.env: invalid transaction handle.");
@@ -435,9 +430,7 @@ CAMLprim value mdbs_txn_env (value txn)
 CAMLprim value mdbs_cursor_txn (value cursor)
 {
   MDB_txn *txn;
-  caml_release_runtime_system();
   txn = mdb_cursor_txn(unhide(cursor));
-  caml_acquire_runtime_system();
 
   if (txn == NULL)
     caml_invalid_argument("Lmdb.Cursor.txn: invalid cursor handle.");
@@ -540,19 +533,17 @@ CAMLprim value mdbs_txn_commit(value txn)
   return Val_unit;
 }
 
+/* noalloc */
 CAMLprim value mdbs_cursor_close(value cursor)
 {
-  caml_release_runtime_system();
   mdb_cursor_close(unhide(cursor));
-  caml_acquire_runtime_system();
   return Val_unit;
 }
 
+/* noalloc */
 CAMLprim value mdbs_txn_abort(value txn)
 {
-  caml_release_runtime_system();
   mdb_txn_abort(unhide(txn));
-  caml_acquire_runtime_system();
   return Val_unit;
 }
 
@@ -582,11 +573,10 @@ CAMLprim value mdbs_dbi_open(value txn, value name, value flags)
   return Val_int(dbi);
 }
 
+/* noalloc */
 CAMLprim value mdbs_dbi_close(value env, value dbi)
 {
-  caml_release_runtime_system();
   mdb_dbi_close(unhide(env), Unsigned_int_val(dbi));
-  caml_acquire_runtime_system();
   return Val_unit;
 }
 
@@ -745,6 +735,7 @@ CAMLprim value mdbs_cursor_put(value cursor, value key, value valopt, value flag
     return ba_of_mvp(&cval);
 }
 
+/* noalloc */
 CAMLprim value mdbs_cmp(value txn, value dbi, value key, value val)
 {
   MDB_val ckey, cval;
@@ -753,17 +744,16 @@ CAMLprim value mdbs_cmp(value txn, value dbi, value key, value val)
   mvp_of_ba(&ckey, key);
   mvp_of_ba(&cval, val);
 
-  caml_release_runtime_system();
   ret = Val_int(mdb_cmp(
 	  unhide(txn),
 	  Unsigned_int_val(dbi),
 	  &ckey,
 	  &cval));
-  caml_acquire_runtime_system();
 
   return ret;
 }
 
+/* noalloc */
 CAMLprim value mdbs_dcmp(value txn, value dbi, value key, value val)
 {
   MDB_val ckey, cval;
@@ -772,13 +762,11 @@ CAMLprim value mdbs_dcmp(value txn, value dbi, value key, value val)
   mvp_of_ba(&ckey, key);
   mvp_of_ba(&cval, val);
 
-  caml_release_runtime_system();
   ret = Val_int(mdb_dcmp(
 	  unhide(txn),
 	  Unsigned_int_val(dbi),
 	  &ckey,
 	  &cval));
-  caml_acquire_runtime_system();
 
   return ret;
 }
@@ -790,6 +778,7 @@ CAMLprim value mdbs_ba_to_string(value ba)
   return caml_alloc_initialized_string (cba->dim[0], cba->data);
 }
 
+/* noalloc */
 CAMLprim value mdbs_blit_from_string(value ba, value s)
 {
   const struct caml_ba_array *cba = Caml_ba_array_val(ba);

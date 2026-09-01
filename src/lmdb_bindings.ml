@@ -168,7 +168,7 @@ external env_sync : env -> bool -> unit
 external env_get_maxreaders : env -> int
   = "mdbs_env_get_maxreaders"
 external env_get_maxkeysize : env -> int
-  = "mdbs_env_get_maxkeysize"
+  = "mdbs_env_get_maxkeysize" [@@noalloc]
 external reader_list : env -> (string -> int) -> int
   = "mdbs_reader_list"
 external reader_check : env -> int
@@ -189,7 +189,7 @@ external txn_prepare : txn -> unit
 external txn_commit : txn -> unit
   = "mdbs_txn_commit"
 external txn_abort : txn -> unit
-  = "mdbs_txn_abort"
+  = "mdbs_txn_abort" [@@noalloc]
 
 type txn_id (* int32 or int64 *)
 external txn_id : txn -> txn_id
@@ -240,7 +240,7 @@ external dbi_open
   : txn -> string option -> Flags.t -> dbi
   = "mdbs_dbi_open"
 external dbi_close : env -> dbi -> unit
-  = "mdbs_dbi_close"
+  = "mdbs_dbi_close" [@@noalloc]
 external dbi_flags : txn -> dbi -> Flags.t
   = "mdbs_dbi_flags"
 external dbi_stat : txn -> dbi -> stat
@@ -264,10 +264,10 @@ external del
   = "mdbs_del"
 external cmp
   : txn -> dbi -> bigstring -> bigstring -> int
-  = "mdbs_cmp"
+  = "mdbs_cmp" [@@noalloc]
 external dcmp
   : txn -> dbi -> bigstring -> bigstring -> int
-  = "mdbs_dcmp"
+  = "mdbs_dcmp" [@@noalloc]
 
 (* cursor *)
 type cursor
@@ -298,7 +298,7 @@ external cursor_txn : cursor -> txn
 external cursor_open : txn -> dbi -> cursor
   = "mdbs_cursor_open"
 external cursor_close : cursor -> unit
-  = "mdbs_cursor_close"
+  = "mdbs_cursor_close" [@@noalloc]
 external cursor_put
   : cursor -> bigstring -> bigstring ->
     PutFlags.t -> unit
