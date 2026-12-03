@@ -195,6 +195,7 @@ let rules () =
     ]
   and install_native =
     [ "lmdb.cmx"
+    ; "lmdb_bindings.cmx"
     ; "lmdb.cmxa"
     ; "lmdb.a"
     ; "lmdb.cmxs"
