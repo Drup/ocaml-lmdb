@@ -62,8 +62,9 @@ end
 
 exception Not_found = Not_found
 exception Exists = Mdb.Exists
-exception Map_full = Mdb.Map_full
-exception Map_resized = Mdb.Map_resized
+exception Full = Mdb.Full
+exception Map_full = Full
+exception Resized = Mdb.Resized
 exception Error = Mdb.Error
 
 type 'a perm =

@@ -154,7 +154,7 @@ let test_env =
            ~value:Conv.string)
       env_ro ~name:"full map"
   in
-  [ "Map_full", `Quick, begin fun () ->
+  [ "Full", `Quick, begin fun () ->
       let fill () =
         let buf = String.make 512 '\000' in
         let rec loop n =
@@ -169,12 +169,12 @@ let test_env =
       Env.set_map_size env (map_size + 1 lsl 14);
       fill ();
     end
-  ; "Map_resized", `Quick, begin fun () ->
+  ; "Resized", `Quick, begin fun () ->
       let read_map map =
         Map.to_dispenser map |> Seq.of_dispenser |> Seq.length
         |> Printf.eprintf "read %u entries\n"
       in
-      check_raises "expecting Map_resized" Map_resized
+      check_raises "expecting Resized" Resized
         (fun () -> read_map map_ro);
       Env.set_map_size env_ro 0;
       read_map map_ro;
