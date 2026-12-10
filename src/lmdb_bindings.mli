@@ -10,6 +10,7 @@ val version : string * int * int * int
 
 exception Exists
 exception Map_full
+exception Map_resized
 exception Error of int
 external strerror : int -> string = "mdbs_strerror"
 
@@ -123,7 +124,7 @@ external env_stat : env -> stat = "mdbs_env_stat"
 type envinfo =
   { map_addr : int
   (** To recover the actual address this integer needs to be shifted to the
-      left by one bit. A 31 bit integer may overflow. *)
+      left by one bit. A 31/63 bit integer may overflow. *)
   ; map_size : int
   ; last_pgno : int
   ; last_txnid : int

@@ -134,6 +134,54 @@ let () =
     end
   in loop 12
 
+let test_env =
+  "env",
+  let map_full =
+    Map.(create Nodup
+           ~key:Conv.int32_le_as_int
+           ~value:Conv.string)
+      env ~name:"full map"
+  in
+  let env_ro =
+    Env.create Ro
+      ~flags:Env.Flags.(no_subdir)
+      ~max_maps:1
+      filename
+  in
+  let map_ro =
+    Map.(open_existing Nodup
+           ~key:Conv.int32_le_as_int
+           ~value:Conv.string)
+      env_ro ~name:"full map"
+  in
+  [ "Map_full", `Quick, begin fun () ->
+      let fill () =
+        let buf = String.make 512 '\000' in
+        let rec loop n =
+          match Map.set map_full n buf with
+          | () -> loop (n+1)
+          | exception Map_full ->
+            Printf.eprintf "Wrote %u entries\n" n
+        in loop 0
+      in
+      fill ();
+      let { Mdb.map_size; _ } = Env.info env in
+      Env.set_map_size env (map_size + 1 lsl 14);
+      fill ();
+    end
+  ; "Map_resized", `Quick, begin fun () ->
+      let read_map map =
+        Map.to_dispenser map |> Seq.of_dispenser |> Seq.length
+        |> Printf.eprintf "read %u entries\n"
+      in
+      check_raises "expecting Map_resized" Map_resized
+        (fun () -> read_map map_ro);
+      Env.set_map_size env_ro 0;
+      read_map map_ro;
+      Map.drop ~delete:true map_full;
+    end
+  ]
+
 let test_map =
   "map",
   [ "add uni", `Quick, begin fun () ->
@@ -814,6 +862,7 @@ let () =
   run "Lmdb"
     [ "capabilities", [ "capabilities", `Quick, capabilities ]
     ; test_types
+    ; test_env
     ; test_map
     ; test_cursor
     ; test_int
