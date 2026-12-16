@@ -179,12 +179,22 @@ void mdbs_err(int errn)
 static inline value hide(void *p)
 {
   CAMLassert(((intnat)p & 1) == 0);
+#ifdef __FILC__
+  /* Appease Fil-C memory-safe C compiler */
+  return (value)((char *)p + 1);
+#else
   return ((intnat)p | 1);
+#endif
 }
 static inline void *unhide(value v)
 {
   CAMLassert(((intnat)v & 1) == 1);
+#ifdef __FILC__
+  /* Appease Fil-C memory-safe C compiler */
+  return ((char *)v - 1);
+#else
   return ((void *)((v) & ~1));
+#endif
 }
 
 CAMLprim value mdbs_env_create(value unit)
