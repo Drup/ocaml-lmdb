@@ -188,7 +188,6 @@ static inline value hide(void *p)
 }
 static inline void *unhide(value v)
 {
-  CAMLassert(((intnat)v & 1) == 1);
 #ifdef __FILC__
   /* Appease Fil-C memory-safe C compiler */
   return ((char *)v - 1);
