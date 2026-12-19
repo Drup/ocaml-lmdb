@@ -171,7 +171,7 @@ let test_env =
     end
   ; "Resized", `Quick, begin fun () ->
       let read_map map =
-        Map.to_dispenser map |> Seq.of_dispenser |> Seq.length
+        Map.to_dispenser map |> seq_of_dispenser |> Seq.length
         |> Printf.eprintf "read %u entries\n"
       in
       check_raises "expecting Resized" Resized
